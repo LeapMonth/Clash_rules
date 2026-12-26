@@ -10,7 +10,7 @@ const groups = config['proxy-groups'];
 const sets = config['rule-providers'];
 assert.equal(config.mode,'rule');
 assert(config.ipv6 && config.dns.ipv6);
-assert.equal(Object.keys(sets).length,37);
+assert.equal(Object.keys(sets).length,39);
 assert(groups.every(g=>g.type==='select' && g.proxies.length));
 assert(!groups.some(g=>g.proxies.some(n=>n.includes('到期日期'))));
 assert.equal(groups.find(g=>g.name==='🐟 漏网之鱼').proxies[0], 'DIRECT');
@@ -22,3 +22,34 @@ assert(config.rules.some(l=>l.includes('(NETWORK,UDP),(DST-PORT,3478)')));
 assert.throws(()=>fn({proxies:[]}));
 assert.equal(fn({'proxy-providers':{example:{}}})['proxy-groups'][0].use[0],'example');
 if(process.argv[2]) fs.writeFileSync(process.argv[2], JSON.stringify(config));
+
+// Evaluate host-only rules in configuration order; this catches early broad matches.
+function domainPolicy(host) {
+  function matches(line) {
+    const [type, value] = line.split(',');
+    return (type==='DOMAIN' && host===value) ||
+      (type==='DOMAIN-SUFFIX' && (host===value || host.endsWith('.'+value))) ||
+      (type==='DOMAIN-KEYWORD' && host.includes(value));
+  }
+  for (const rule of config.rules) {
+    const [type, name, target] = rule.split(',');
+    if (type==='MATCH') return name;
+    if (type==='RULE-SET' ? sets[name].payload.some(matches) : matches(rule)) return target;
+  }
+}
+for (const [key, name] of [['LM-SoftwareUpdate','📦 软件更新'],['LM-DevDependencies','🧰 开发依赖']]) {
+  assert.equal(groups.find(g=>g.name===name).proxies[0], '🚀 节点选择');
+  for (const rule of sets[key].payload) {
+    const host = rule.split(',')[1];
+    assert.equal(domainPolicy(host),name,host);
+  }
+}
+for (const [target, hosts] of [
+  ['📦 软件更新','main.vscode-cdn.net update.hwdns.net gh-proxy.org release-assets.githubusercontent.com'],
+  ['🧰 开发依赖','formulae.brew.sh files.pythonhosted.org index.crates.io repo.maven.apache.org'],
+  ['🛠 开发服务','registry.npmjs.org console.aws.amazon.com'],
+  ['🍏 苹果服务','updates.cdn-apple.com idmsa.apple.com'],
+  ['Ⓜ️ 微软服务','login.microsoftonline.com account.microsoft.com'],
+  ['🚀 节点选择','github.com raw.githubusercontent.com accounts.google.com'],
+  ['🐟 漏网之鱼','upload.pypi.org unlisted.example update.hwdns.net.example']
+]) for (const h of hosts.split(' ')) assert.equal(domainPolicy(h),target,h);

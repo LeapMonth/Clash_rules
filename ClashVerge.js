@@ -149,6 +149,24 @@ function main(config, profileName) {
     ]
   },
   {
+    "name": "📦 软件更新",
+    "type": "select",
+    "proxies": [
+      "🚀 节点选择",
+      "DIRECT",
+      "REJECT"
+    ]
+  },
+  {
+    "name": "🧰 开发依赖",
+    "type": "select",
+    "proxies": [
+      "🚀 节点选择",
+      "DIRECT",
+      "REJECT"
+    ]
+  },
+  {
     "name": "🛠 开发服务",
     "type": "select",
     "proxies": [
@@ -403,6 +421,46 @@ function main(config, profileName) {
       "IP-CIDR,47.101.175.206/32,no-resolve",
       "IP-CIDR,59.111.239.61/32,no-resolve",
       "IP-CIDR,59.111.239.62/32,no-resolve"
+    ]
+  },
+  "LM-SoftwareUpdate": {
+    "type": "inline",
+    "behavior": "classical",
+    "payload": [
+      "DOMAIN,update.hwdns.net",
+      "DOMAIN,gh-proxy.org",
+      "DOMAIN,download.clashverge.dev",
+      "DOMAIN,gh-proxy.com",
+      "DOMAIN,release-assets.githubusercontent.com",
+      "DOMAIN,objects.githubusercontent.com",
+      "DOMAIN,update.code.visualstudio.com",
+      "DOMAIN,vscode.download.prss.microsoft.com",
+      "DOMAIN,download.visualstudio.microsoft.com",
+      "DOMAIN-SUFFIX,vscode-cdn.net",
+      "DOMAIN,update.googleapis.com",
+      "DOMAIN,dl.google.com",
+      "DOMAIN,edgedl.me.gvt1.com",
+      "DOMAIN,tools.google.com",
+      "DOMAIN,iterm2.com"
+    ]
+  },
+  "LM-DevDependencies": {
+    "type": "inline",
+    "behavior": "classical",
+    "payload": [
+      "DOMAIN,formulae.brew.sh",
+      "DOMAIN,brew.sh",
+      "DOMAIN,ghcr.io",
+      "DOMAIN,pkg-containers.githubusercontent.com",
+      "DOMAIN,pypi.org",
+      "DOMAIN,files.pythonhosted.org",
+      "DOMAIN,index.crates.io",
+      "DOMAIN,static.crates.io",
+      "DOMAIN,static.rust-lang.org",
+      "DOMAIN,proxy.golang.org",
+      "DOMAIN,sum.golang.org",
+      "DOMAIN,repo.maven.apache.org",
+      "DOMAIN,repo1.maven.org"
     ]
   },
   "LM-BiliBili": {
@@ -6011,6 +6069,8 @@ function main(config, profileName) {
   "RULE-SET,LM-Personal_Direct,DIRECT",
   "RULE-SET,LM-Personal_Proxy,🚀 节点选择",
   "RULE-SET,LM-BlockHttpDNS,🧱 DNS 防泄露",
+  "RULE-SET,LM-SoftwareUpdate,📦 软件更新",
+  "RULE-SET,LM-DevDependencies,🧰 开发依赖",
   "DOMAIN,multimedia.nt.qq.com.cn,🔒 国内服务",
   "DOMAIN-SUFFIX,qq.com,🔒 国内服务",
   "DOMAIN-SUFFIX,baidu.com,🔒 国内服务",
